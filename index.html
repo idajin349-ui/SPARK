@@ -209,7 +209,7 @@ canvas.gather{position:absolute;pointer-events:none;z-index:30}
           <div><b>5~7<span>분</span></b>뒤에도 불이 붙어요</div>
         </div>
         <p class="abq">산불은 보이지 않는 곳에서 시작돼요. 낙엽더미 속에 숨은 불티 하나가 몇 분 뒤 불길이 될 수 있어요.</p>
-        <a class="game" id="gameLink" href="#" target="_blank" rel="noopener"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg></span>
+        <a class="game" id="gameLink" href="#"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg></span>
           <span><b>불티 게임 해보기</b><small>15m에 가까울수록 높은 점수! 불티가 얼마나 멀리 가는지 직접 느껴봐요</small></span><span class="arr">›</span></a>
         <h2 class="abt">불티를 보면 이렇게 해요</h2>
         <ol class="todo">
@@ -400,7 +400,7 @@ function show(v){view=v;document.querySelectorAll('canvas.gather').forEach(n=>n.
   $('menuBtn').style.visibility=(home||v==='about'||v==='mine'||v==='burn')?'visible':'hidden';
   if(v==='done')assemble();
   const h=v==='done'?'mine':v;if(location.hash!=='#'+h&&!(home&&!location.hash))history.replaceState(null,'',home?location.pathname+location.search:'#'+h);scrollTo(0,0)}
-const GAME_URL='';/* 다진이 불티 게임 주소를 여기에 넣으면 연결돼요 */
+const GAME_URL='https://idajin349-ui.github.io/SPARK-games/';/* 불티 게임 고르기 지도 (SPARK-games 저장소) */
 if(GAME_URL)$('gameLink').href=GAME_URL;else $('gameLink').addEventListener('click',e=>{e.preventDefault();toast('게임 링크를 준비하고 있어요')});
 /* report: open the camera right away, inside the tap so the browser allows it */
 const startReport=()=>{show('report');if(!photo)$('photo').click()};
