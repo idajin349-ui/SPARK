@@ -143,7 +143,9 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:start}
 .more summary{list-style:none;justify-content:space-between;gap:8px}.more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s cubic-bezier(.2,.8,.2,1);margin-right:6px}
 .more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.more>.f{overflow:hidden}
+.more>.f{overflow:hidden}.more summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#v-report:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px - env(safe-area-inset-top))}#form{flex:1;display:flex;flex-direction:column}#form .send{margin-top:auto}
+.hint,.foot,.note{color:#fff;text-shadow:0 1px 8px rgba(150,20,20,.28)}
 #placeChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#placeChips .chip{text-align:center;padding-inline:6px}.qf .pc .chip{min-height:36px;padding:6px 12px;font-size:14px}
 .done .dsym{display:block;width:170px;height:auto;margin:10px auto 26px}
 .done{position:relative}
@@ -450,13 +452,15 @@ const GAME_URL='https://idajin349-ui.github.io/SPARK-games/';/* 불티 게임 �
 if(GAME_URL)$('gameLink').href=GAME_URL;else $('gameLink').addEventListener('click',e=>{e.preventDefault();toast('게임 링크를 준비하고 있어요')});
 /* details: open and close smoothly instead of snapping */
 document.querySelectorAll('details.more').forEach(d=>{const sm=d.querySelector('summary'),body=d.querySelector('.f');
-  sm.addEventListener('click',e=>{e.preventDefault();if(d.dataset.busy)return;d.dataset.busy=1;
-    const ez='cubic-bezier(.2,.8,.2,1)';
-    if(!d.open){d.open=true;const h=body.scrollHeight;
-      body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:380,easing:ez}).onfinish=()=>{delete d.dataset.busy};
-      [...body.querySelectorAll('.pl,.chip,input,textarea')].forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:60+i*22,easing:ez,fill:'backwards'}));
+  const ez='cubic-bezier(.2,.8,.2,1)';let want=d.open,anim=null;
+  sm.addEventListener('click',e=>{e.preventDefault();want=!want;
+    const from=d.open?body.offsetHeight:0;if(anim)anim.cancel();
+    if(want){d.open=true;const h=body.scrollHeight;
+      anim=body.animate([{height:from+'px',opacity:from?1:0},{height:h+'px',opacity:1}],{duration:380,easing:ez});
+      if(!from)[...body.querySelectorAll('.pl,.chip,input,textarea')].forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:60+i*22,easing:ez,fill:'backwards'}));
       setTimeout(()=>body.scrollIntoView({behavior:'smooth',block:'nearest'}),120)}
-    else{const h=body.offsetHeight;body.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:280,easing:ez}).onfinish=()=>{d.open=false;delete d.dataset.busy}}})});
+    else{anim=body.animate([{height:from+'px',opacity:1},{height:'0px',opacity:0}],{duration:280,easing:ez});
+      anim.onfinish=()=>{if(!want)d.open=false}}})});
 /* report: open the camera right away, inside the tap so the browser allows it */
 const startReport=()=>{show('report');if(!photo)$('photo').click()};
 document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;b.dataset.go==='report'?startReport():show(b.dataset.go)});
