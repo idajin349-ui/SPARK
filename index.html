@@ -343,7 +343,7 @@ $('form').addEventListener('submit',async e=>{
   $('err').hidden=true;$('send').disabled=true;$('send').textContent='보내는 중…';
   const now=Date.now(),id='r'+now.toString(36)+Math.random().toString(36).slice(2,6);
   const r={id,place,when:$('when').value||nowLocal(),sits:[...sel],...(geo&&!pick?{lat:+geo.lat.toFixed(6),lon:+geo.lon.toFixed(6)}:{}),memo:$('memo').value.trim(),photo,status:0,reply:'',createdAt:now,hist:[{s:0,at:now}]};
-  try{await store.put(r);mine.unshift(id);saveMine();resetForm();show('done')}
+  try{await store.put(r);mine.unshift(id);saveMine();render();resetForm();show('done')}
   catch(err){$('err').textContent='보내지 못했어요. 다시 눌러주세요.';$('err').hidden=false}
   $('send').disabled=false;$('send').textContent='제보 보내기';
 });
