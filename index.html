@@ -144,6 +144,23 @@ canvas.gather{position:absolute;pointer-events:none;z-index:30}
 .gal{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 11px;border-radius:999px;background:rgba(18,18,18,.72);color:#fff;font-size:14px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .gal input{position:absolute;opacity:0;width:1px;height:1px}.gal svg{width:18px;height:18px}
 .gal:focus-within{outline:3px solid var(--fire);outline-offset:2px}
+/* motion: press feedback, screen slide, staggered rise */
+.pb,.go,.ghost,.chip,.ic,.game,.gal,.menu button,.ph{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s}
+.pb:active,.go:active,.ghost:active,.ic:active,.game:active,.gal:active,.ph:active{transform:scale(.96)}
+.chip:active{transform:scale(.93)}.menu button:active{transform:scale(.97)}
+@keyframes vin{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes vback{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
+main>section.in{animation:vin .42s cubic-bezier(.2,.8,.2,1)}
+main>section.back{animation:vback .42s cubic-bezier(.2,.8,.2,1)}
+.in .ab>*,.in .qf>*,.in .list>*,.in>.sub,.in .stats,.in .done>:not(.dsym),#v-home.anim>:not(.hero){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+:is(.ab,.qf,.list,.done,#v-home)>:nth-child(2){animation-delay:.05s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(3){animation-delay:.1s}
+:is(.ab,.qf,.list,.done,#v-home)>:nth-child(4){animation-delay:.15s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(5){animation-delay:.2s}
+:is(.ab,.qf,.list,.done,#v-home)>:nth-child(6){animation-delay:.25s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(n+7){animation-delay:.3s}
+.menu:not([hidden]){animation:menuin .22s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
+.st i{transition:background-color .4s}
+@media(prefers-reduced-motion:reduce){main>section.in,main>section.back,.in *,#v-home.anim>*,.menu{animation:none!important}.pb,.go,.ghost,.chip,.ic,.game,.gal,.ph{transition:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -394,10 +411,14 @@ function assemble(){
     place();requestAnimationFrame(f)};
   img.complete&&img.naturalWidth?requestAnimationFrame(()=>requestAnimationFrame(run)):img.addEventListener('load',run,{once:true});
 }
+let prevView='';
 function show(v){view=v;document.querySelectorAll('canvas.gather').forEach(n=>n.remove());closeMenu();['home','report','done','mine','burn','about'].forEach(k=>$('v-'+k).hidden=k!==v);
   if(v==='report'){if(!photo&&!shotAt)$('when').value=nowLocal();showAuto();if(!photo)phoneGeo()}
   const home=v==='home';$('note').hidden=home;$('back').hidden=home;$('logoImg').hidden=!home;$('barTitle').hidden=home;$('barTitle').textContent=TITLES[v]||'';
   $('menuBtn').style.visibility=(home||v==='about'||v==='mine'||v==='burn')?'visible':'hidden';
+  {const el=$('v-'+v);el.classList.remove('in','back','anim');void el.offsetWidth;
+   if(v==='home'){if(prevView&&prevView!=='home')el.classList.add('back','anim');else el.classList.add('anim')}else el.classList.add('in')}
+  prevView=v;
   if(v==='done')assemble();
   const h=v==='done'?'mine':v;if(location.hash!=='#'+h&&!(home&&!location.hash))history.replaceState(null,'',home?location.pathname+location.search:'#'+h);scrollTo(0,0)}
 const GAME_URL='https://idajin349-ui.github.io/SPARK-games/';/* 불티 게임 고르기 지도 (SPARK-games 저장소) */
