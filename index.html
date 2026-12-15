@@ -53,7 +53,7 @@ h1{font-size:26px;line-height:1.2;margin:4px 0 4px;text-wrap:balance}
 .f{display:grid;gap:18px}
 .f>div>b{display:block;font-size:15px;margin-bottom:8px}
 input[type=text],input[type=datetime-local],textarea{width:100%;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--cb);box-shadow:var(--sh);border-radius:16px;padding:12px 14px;min-height:48px}
-textarea{min-height:84px;resize:vertical}
+textarea{min-height:84px;resize:none}
 .ph{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border:1px solid var(--cb);box-shadow:var(--sh);border-radius:22px;min-height:150px;cursor:pointer;color:var(--mute);background:var(--card);overflow:hidden;position:relative}
 .ph input{position:absolute;opacity:0;width:1px;height:1px}
 .ph img{width:100%;height:200px;object-fit:cover;display:block}
@@ -143,7 +143,7 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:start}
 .more summary{list-style:none;justify-content:space-between;gap:8px}.more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s cubic-bezier(.2,.8,.2,1);margin-right:6px}
 .more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.more>.f{overflow:hidden}.more summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.more>.f{overflow:visible}.more summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #v-report:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px - env(safe-area-inset-top))}#form{flex:1;display:flex;flex-direction:column}#form .send{margin-top:auto}
 .hint,.foot,.note{color:rgba(255,255,255,.5);text-shadow:0 1px 6px rgba(150,20,20,.18)}
 #placeChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#placeChips .chip{text-align:center;padding-inline:6px}.qf .pc .chip{min-height:36px;padding:6px 12px;font-size:14px}
@@ -454,13 +454,13 @@ if(GAME_URL)$('gameLink').href=GAME_URL;else $('gameLink').addEventListener('cli
 document.querySelectorAll('details.more').forEach(d=>{const sm=d.querySelector('summary'),body=d.querySelector('.f');
   const ez='cubic-bezier(.2,.8,.2,1)';let want=d.open,anim=null;
   sm.addEventListener('click',e=>{e.preventDefault();want=!want;
-    const from=d.open?body.offsetHeight:0;if(anim)anim.cancel();
+    const from=d.open?body.offsetHeight:0;if(anim)anim.cancel();body.style.overflow='hidden';const clr=()=>{body.style.overflow=''};
     if(want){d.open=true;const h=body.scrollHeight;
-      anim=body.animate([{height:from+'px',opacity:from?1:0},{height:h+'px',opacity:1}],{duration:380,easing:ez});
+      anim=body.animate([{height:from+'px',opacity:from?1:0},{height:h+'px',opacity:1}],{duration:380,easing:ez});anim.onfinish=clr;
       if(!from)[...body.querySelectorAll('.pl,.chip,input,textarea')].forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:60+i*22,easing:ez,fill:'backwards'}));
       setTimeout(()=>body.scrollIntoView({behavior:'smooth',block:'nearest'}),120)}
     else{anim=body.animate([{height:from+'px',opacity:1},{height:'0px',opacity:0}],{duration:280,easing:ez});
-      anim.onfinish=()=>{if(!want)d.open=false}}})});
+      anim.onfinish=()=>{clr();if(!want)d.open=false}}})});
 /* report: open the camera right away, inside the tap so the browser allows it */
 const startReport=()=>{show('report');if(!photo)$('photo').click()};
 document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;b.dataset.go==='report'?startReport():show(b.dataset.go)});
