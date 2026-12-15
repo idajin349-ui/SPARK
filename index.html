@@ -414,7 +414,7 @@ function assemble(){
 }
 let prevView='';
 /* motion like a native app: headline words fill in one by one, then cards zoom in, lists rise, buttons stretch open */
-const HEADS='.hi,.abh h1,.abt,.done h1,.qf>div>b';
+const HEADS='.done h1,.qf>div>b';
 const KINDS=[['.list>*,.todo li','k-r'],['.pb,.go,.ghost,.chip','k-b'],['.hi2,.sub,.foot,.hint,.auto,.more,.empty','k-f'],
   ['.hero,.fl,.abh img,.facts>div,.abq,.game,.ph,.stats>div','k-z']];
 function splitWords(el){if(el.dataset.split)return;el.dataset.split=1;
@@ -423,11 +423,12 @@ function splitWords(el){if(el.dataset.split)return;el.dataset.split=1;
       const w=document.createElement('span');w.className='w k-w';w.textContent=t;f.appendChild(w)});c.replaceWith(f)}
     else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el)}
 function choreo(sec){if(!sec)return;sec.classList.remove('play');
-  let t=60;const stamp=(el,k,step)=>{el.classList.add(k);el.style.animationDelay=t+'ms';t+=step};
+  const fast=sec.id==='v-home'||sec.id==='v-about';
+  let t=fast?0:60;const stamp=(el,k,step)=>{el.classList.add(k);el.style.animationDelay=t+'ms';t+=step};
   const sel=HEADS+','+KINDS.map(k=>k[0]).join(',');
   sec.querySelectorAll(sel).forEach(el=>{if(el.closest('.dsym')||el.closest('.menu'))return;
     if(el.matches(HEADS)){splitWords(el);el.querySelectorAll('.w').forEach(w=>stamp(w,'k-w',55));t+=30;return}
-    const k=KINDS.find(k=>el.matches(k[0]))[1];stamp(el,k,k==='k-b'&&el.classList.contains('chip')?25:60)});
+    const k=KINDS.find(k=>el.matches(k[0]))[1];stamp(el,k,fast?30:k==='k-b'&&el.classList.contains('chip')?25:60)});
   void sec.offsetWidth;sec.classList.add('play')}
 function show(v){view=v;document.querySelectorAll('canvas.gather').forEach(n=>n.remove());closeMenu();['home','report','done','mine','burn','about'].forEach(k=>$('v-'+k).hidden=k!==v);
   if(v==='report'){if(!photo&&!shotAt)$('when').value=nowLocal();showAuto();if(!photo)phoneGeo()}
