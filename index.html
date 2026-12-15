@@ -136,7 +136,9 @@ button,input,textarea,select{font-family:inherit}
 .qf .ph svg{width:36px;height:36px}
 .qf .ph:has(img){height:220px}
 .note:empty{display:none}
-.pl{display:block;font-size:14px;margin-bottom:8px}.qf .pc .chip{min-height:36px;padding:6px 12px;font-size:14px}
+.pl{display:block;font-size:14px;margin-bottom:8px}
+#sitChips .chip{flex:1 1 auto;text-align:center}
+#placeChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#placeChips .chip{text-align:center;padding-inline:6px}.qf .pc .chip{min-height:36px;padding:6px 12px;font-size:14px}
 .done .dsym{display:block;width:170px;height:auto;margin:10px auto 26px}
 .done{position:relative}
 canvas.gather{position:absolute;pointer-events:none;z-index:30}
