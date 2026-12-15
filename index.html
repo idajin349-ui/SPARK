@@ -148,12 +148,12 @@ canvas.gather{position:absolute;pointer-events:none;z-index:30}
 .pb,.go,.ghost,.chip,.ic,.game,.gal,.menu button,.ph{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s}
 .pb:active,.go:active,.ghost:active,.ic:active,.game:active,.gal:active,.ph:active{transform:scale(.96)}
 .chip:active{transform:scale(.93)}.menu button:active{transform:scale(.97)}
-@keyframes vin{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
-@keyframes vback{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes vin{from{opacity:0}to{opacity:1}}
+@keyframes vback{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes menuin{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
-main>section.in{animation:vin .42s cubic-bezier(.2,.8,.2,1)}
-main>section.back{animation:vback .42s cubic-bezier(.2,.8,.2,1)}
+main>section.in{animation:vin .3s cubic-bezier(.2,.8,.2,1)}
+main>section.back{animation:vback .3s cubic-bezier(.2,.8,.2,1)}
 .in .ab>*,.in .qf>*,.in .list>*,.in>.sub,.in .stats,.in .done>:not(.dsym),#v-home.anim>:not(.hero){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 :is(.ab,.qf,.list,.done,#v-home)>:nth-child(2){animation-delay:.05s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(3){animation-delay:.1s}
 :is(.ab,.qf,.list,.done,#v-home)>:nth-child(4){animation-delay:.15s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(5){animation-delay:.2s}
