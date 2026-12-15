@@ -148,19 +148,20 @@ canvas.gather{position:absolute;pointer-events:none;z-index:30}
 .pb,.go,.ghost,.chip,.ic,.game,.gal,.menu button,.ph{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s}
 .pb:active,.go:active,.ghost:active,.ic:active,.game:active,.gal:active,.ph:active{transform:scale(.96)}
 .chip:active{transform:scale(.93)}.menu button:active{transform:scale(.97)}
-@keyframes vin{from{opacity:0}to{opacity:1}}
-@keyframes vback{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-@keyframes menuin{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
-main>section.in{animation:vin .3s cubic-bezier(.2,.8,.2,1)}
-main>section.back{animation:vback .3s cubic-bezier(.2,.8,.2,1)}
-.in .ab>*,.in .qf>*,.in .list>*,.in>.sub,.in .stats,.in .done>:not(.dsym),#v-home.anim>:not(.hero){animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
-:is(.ab,.qf,.list,.done,#v-home)>:nth-child(2){animation-delay:.05s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(3){animation-delay:.1s}
-:is(.ab,.qf,.list,.done,#v-home)>:nth-child(4){animation-delay:.15s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(5){animation-delay:.2s}
-:is(.ab,.qf,.list,.done,#v-home)>:nth-child(6){animation-delay:.25s}:is(.ab,.qf,.list,.done,#v-home)>:nth-child(n+7){animation-delay:.3s}
+@keyframes wd{from{opacity:0;color:#d9d2d2}45%{opacity:1;color:#d9d2d2}}
+@keyframes zin{from{opacity:0;transform:scale(.86)}}
+@keyframes bx{from{opacity:0;transform:scale(.5,.75)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes fin{from{opacity:0}}
+.w{display:inline-block;white-space:pre}
+.play .k-w{animation:wd .55s cubic-bezier(.3,.7,.3,1) backwards}
+.play .k-z{animation:zin .6s cubic-bezier(.2,.9,.25,1) backwards}
+.play .k-b{animation:bx .55s cubic-bezier(.2,.9,.25,1) backwards}
+.play .k-r{animation:rise .6s cubic-bezier(.2,.9,.25,1) backwards}
+.play .k-f{animation:fin .5s ease backwards}
 .menu:not([hidden]){animation:menuin .22s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
 .st i{transition:background-color .4s}
-@media(prefers-reduced-motion:reduce){main>section.in,main>section.back,.in *,#v-home.anim>*,.menu{animation:none!important}.pb,.go,.ghost,.chip,.ic,.game,.gal,.ph{transition:none}}
+@media(prefers-reduced-motion:reduce){.play *,.menu{animation:none!important}.pb,.go,.ghost,.chip,.ic,.game,.gal,.ph{transition:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -412,12 +413,27 @@ function assemble(){
   img.complete&&img.naturalWidth?requestAnimationFrame(()=>requestAnimationFrame(run)):img.addEventListener('load',run,{once:true});
 }
 let prevView='';
+/* motion like a native app: headline words fill in one by one, then cards zoom in, lists rise, buttons stretch open */
+const HEADS='.hi,.abh h1,.abt,.done h1,.qf>div>b';
+const KINDS=[['.list>*,.todo li','k-r'],['.pb,.go,.ghost,.chip','k-b'],['.hi2,.sub,.foot,.hint,.auto,.more,.empty','k-f'],
+  ['.hero,.fl,.abh img,.facts>div,.abq,.game,.ph,.stats>div','k-z']];
+function splitWords(el){if(el.dataset.split)return;el.dataset.split=1;
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();
+    c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
+      const w=document.createElement('span');w.className='w k-w';w.textContent=t;f.appendChild(w)});c.replaceWith(f)}
+    else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(el)}
+function choreo(sec){if(!sec)return;sec.classList.remove('play');
+  let t=60;const stamp=(el,k,step)=>{el.classList.add(k);el.style.animationDelay=t+'ms';t+=step};
+  const sel=HEADS+','+KINDS.map(k=>k[0]).join(',');
+  sec.querySelectorAll(sel).forEach(el=>{if(el.closest('.dsym')||el.closest('.menu'))return;
+    if(el.matches(HEADS)){splitWords(el);el.querySelectorAll('.w').forEach(w=>stamp(w,'k-w',55));t+=30;return}
+    const k=KINDS.find(k=>el.matches(k[0]))[1];stamp(el,k,k==='k-b'&&el.classList.contains('chip')?25:60)});
+  void sec.offsetWidth;sec.classList.add('play')}
 function show(v){view=v;document.querySelectorAll('canvas.gather').forEach(n=>n.remove());closeMenu();['home','report','done','mine','burn','about'].forEach(k=>$('v-'+k).hidden=k!==v);
   if(v==='report'){if(!photo&&!shotAt)$('when').value=nowLocal();showAuto();if(!photo)phoneGeo()}
   const home=v==='home';$('note').hidden=home;$('back').hidden=home;$('logoImg').hidden=!home;$('barTitle').hidden=home;$('barTitle').textContent=TITLES[v]||'';
   $('menuBtn').style.visibility=(home||v==='about'||v==='mine'||v==='burn')?'visible':'hidden';
-  {const el=$('v-'+v);el.classList.remove('in','back','anim');void el.offsetWidth;
-   if(v==='home'){if(prevView&&prevView!=='home')el.classList.add('back','anim');else el.classList.add('anim')}else el.classList.add('in')}
+  choreo($('v-'+v));
   prevView=v;
   if(v==='done')assemble();
   const h=v==='done'?'mine':v;if(location.hash!=='#'+h&&!(home&&!location.hash))history.replaceState(null,'',home?location.pathname+location.search:'#'+h);scrollTo(0,0)}
